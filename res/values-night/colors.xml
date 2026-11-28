@@ -1,18 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
- * SPDX-License-Identifier: Apache-2.0
- * Copyright (C) 2020 The LineageOS Project
--->
 <resources>
-    <!-- Background color of pinned header items. -->
-    <color name="list_item_pinned_header_color">@*android:color/system_neutral1_900</color>
+    <color name="ic_add_contact_shortcut_background">@*android:color/system_neutral1_800</color>
 
-    <!-- Color of contact name in list. -->
-    <color name="contact_list_name_text_color">#dadada</color>
+    <color name="quantum_black_text">@*android:color/system_neutral1_50</color>
+    <color name="quantum_black_secondary_text">@*android:color/system_neutral2_300</color>
+    <color name="quantum_black_hint_text">@*android:color/system_neutral2_400</color>
 
-    <!-- Color of the background of the contact detail and editor pages -->
+    <color name="quickcontact_entry_sub_header_text_color">@*android:color/system_neutral2_300</color>
+    <color name="quickcontact_entry_header_text_color">@*android:color/system_neutral1_50</color>
+
+    <color name="action_bar_background">@*android:color/system_neutral1_900</color>
+    <color name="nav_item_selected_background">#1FFFFFFF</color>
+    <color name="action_bar_button_text_color">@*android:color/system_neutral1_50</color>
+    <color name="actionbar_background_color">@*android:color/system_neutral1_900</color>
+    <color name="actionbar_icon_color">@*android:color/system_neutral1_50</color>
+    <color name="actionbar_text_color">@*android:color/system_neutral1_50</color>
+    <color name="actionbar_icon_color_grey">@*android:color/system_neutral2_300</color>
+    <color name="actionbar_text_color_black">@*android:color/system_neutral1_50</color>
+
+    <color name="contextual_selection_bar_color">@*android:color/system_neutral1_800</color>
+    <color name="contextual_selection_bar_status_bar_color">@*android:color/system_neutral1_900</color>
+
+    <color name="primary_color_dark">@*android:color/system_neutral1_900</color>
+    <color name="primary_color">@*android:color/system_accent1_200</color>
+
+    <color name="contacts_accent_color">@*android:color/system_accent1_900</color>
+    <color name="floating_action_button_icon_color">@color/m3e_on_primary_container</color>
+    <color name="fab_color">@color/m3e_primary_container</color>
+
+    <color name="expanding_entry_card_button_text_color">@*android:color/system_neutral1_50</color>
+    <color name="expanding_entry_card_background_color">@*android:color/system_neutral1_800</color>
+    <color name="card_margin_color">@*android:color/system_neutral1_900</color>
+
+    <color name="list_item_pinned_header_color">@color/background_primary</color>
+    <color name="editor_icon_color">@*android:color/system_neutral2_300</color>
+    <color name="editor_disabled_text_color">#66FFFFFF</color>
+    <color name="disabled_button_text">#66FFFFFF</color>
+    <color name="disabled_button_background">#26FFFFFF</color>
+    <color name="disabled_contact_list_name_text">#66FFFFFF</color>
+
+    <color name="empty_state_background">@*android:color/system_neutral1_900</color>
+    <color name="ripple_material_dark">#33FFFFFF</color>
+
+    <color name="primary_text_color">@*android:color/system_neutral1_50</color>
+    <color name="secondary_text_color">@*android:color/system_neutral2_300</color>
+    <color name="section_header_text_color">@*android:color/system_accent1_200</color>
+    <color name="people_app_theme_color">@*android:color/system_accent1_200</color>
+    <color name="dialtacts_theme_color">@*android:color/system_accent1_200</color>
+    <color name="image_placeholder">@*android:color/system_neutral1_800</color>
+    <color name="dialtacts_primary_text_color">@*android:color/system_neutral1_50</color>
+    <color name="dialtacts_secondary_text_color">@*android:color/system_neutral2_300</color>
+
+    <color name="searchbox_text_color">@*android:color/system_neutral1_50</color>
+    <color name="searchbox_background_color">@*android:color/system_neutral1_800</color>
+    <color name="searchbox_hint_text_color">@*android:color/system_neutral2_300</color>
+
     <color name="background_primary">@*android:color/system_neutral1_900</color>
     <color name="contact_all_list_background_color">@*android:color/system_neutral1_900</color>
 
-    <color name="fab_color">@android:color/system_accent1_100</color>
+    <color name="call_subject_history_icon">@*android:color/system_neutral1_50</color>
+    <color name="call_subject_divider">@*android:color/system_neutral2_700</color>
+    <color name="call_subject_history_background">@*android:color/system_neutral1_800</color>
+
+    <color name="account_filter_text_color">@*android:color/system_neutral1_50</color>
+    <color name="custom_filter_divider">@*android:color/system_neutral2_700</color>
+    <color name="contacts_text_color">@*android:color/system_neutral1_50</color>
+    <color name="device_account_tint_color">@*android:color/system_neutral2_300</color>
+    <color name="alert_background">@*android:color/system_neutral1_800</color>
+    <color name="drawer_divider_color">@*android:color/system_neutral2_700</color>
+    <color name="navigation_drawer_background_color">@*android:color/system_neutral1_900</color>
+    <color name="drawer_selected_color">@*android:color/system_accent2_800</color>
+    <color name="control_highlight_color">#1FFFFFFF</color>
+
+    <!-- M3E semantic tokens -->
+    <color name="m3e_surface">@*android:color/system_neutral1_900</color>
+    <color name="m3e_surface_container">@*android:color/system_neutral1_800</color>
+    <color name="m3e_surface_container_high">@*android:color/system_neutral2_800</color>
+    <color name="m3e_surface_container_pill">@*android:color/system_neutral1_800</color>
+    <color name="m3e_primary">@*android:color/system_accent1_200</color>
+    <color name="m3e_on_primary">@*android:color/system_accent1_900</color>
+    <color name="m3e_primary_container">@*android:color/system_accent1_700</color>
+    <color name="m3e_on_primary_container">@*android:color/system_accent1_100</color>
+    <color name="m3e_outline">@*android:color/system_neutral2_500</color>
+    <color name="m3e_action_circle_bg">@*android:color/system_accent1_700</color>
+    <color name="m3e_action_circle_fg">@*android:color/system_accent1_100</color>
+    <color name="m3e_list_row_ripple">#1FFFFFFF</color>
+    <color name="navigation_bar_bg">@color/m3e_surface</color>
+    <color name="frequently_contacted_title_color">@color/primary_color</color>
 </resources>

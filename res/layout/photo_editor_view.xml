@@ -18,40 +18,42 @@
 <com.android.contacts.editor.PhotoEditorView
         xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/photo_editor"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_horizontal">
+        android:layout_width="132dp"
+        android:layout_height="132dp"
+        android:layout_gravity="center">
 
     <com.android.contacts.widget.QuickContactImageView
             android:id="@+id/photo"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="124dp"
+            android:layout_height="124dp"
+            android:layout_centerInParent="true"
             android:scaleType="centerCrop"/>
 
     <View
             android:id="@+id/photo_icon_overlay"
-            android:layout_height="56dp"
-            android:layout_width="match_parent"
-            android:layout_alignParentBottom="true" />
-
-    <ImageView
-            android:id="@+id/photo_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_alignParentBottom="true"
-            android:layout_alignParentEnd="true"
-            android:layout_marginBottom="16dp"
-            android:layout_marginEnd="16dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:tint="@android:color/white"
-            android:src="@drawable/quantum_ic_camera_alt_vd_theme_24" />
+            android:layout_height="0dp"
+            android:layout_width="0dp"
+            android:visibility="gone" />
 
     <View
             android:id="@+id/photo_touch_intercept_overlay"
             android:focusable="true"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="124dp"
+            android:layout_height="124dp"
+            android:layout_centerInParent="true"
             android:background="@drawable/item_background_material_dark"
+            android:contentDescription="@string/editor_change_photo_content_description" />
+
+    <ImageView
+            android:id="@+id/photo_icon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:padding="8dp"
+            android:background="@drawable/m3e_editor_edit_badge_bg"
+            android:tint="@color/m3e_on_primary_container"
+            android:src="@drawable/quantum_ic_create_vd_theme_24"
             android:contentDescription="@string/editor_change_photo_content_description" />
 
 </com.android.contacts.editor.PhotoEditorView>

@@ -1555,4 +1555,11 @@
     <!-- The label to display as a section header in the contact list for an SDN directory [CHAR LIMIT=40] -->
     <string name="sdn_contacts_directory_search_label">Carrier service numbers</string>
 
+    <!-- Quick contact M3E circular action labels -->
+    <string name="quickcontact_action_message">Message</string>
+    <string name="quickcontact_action_map">Map</string>
+    <string name="editor_calling_card_action">Calling card</string>
+    <string name="editor_calling_card_set">Calling card set</string>
+    <string name="editor_calling_card_no_number">Add a phone number first</string>
+
 </resources>

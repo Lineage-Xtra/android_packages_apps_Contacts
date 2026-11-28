@@ -236,8 +236,12 @@ public abstract class ContactListAdapter extends MultiSelectEntryContactListAdap
         if (isSectionHeaderDisplayEnabled()) {
             Placement placement = getItemPlacementInSection(position);
             view.setSectionHeader(placement.sectionHeader);
+            view.setCardPlacement(placement.firstInSection, placement.lastInSection);
         } else {
             view.setSectionHeader(null);
+            final boolean isFirst = cursor == null || cursor.isFirst();
+            final boolean isLast = cursor == null || cursor.isLast();
+            view.setCardPlacement(isFirst, isLast);
         }
     }
 

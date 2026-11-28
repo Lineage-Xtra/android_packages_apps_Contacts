@@ -148,8 +148,7 @@ public class ActionBarAdapter implements OnCloseListener {
                 /* attachToRoot = */ false);
         mSearchContainer.setVisibility(View.VISIBLE);
         mToolbar.addView(mSearchContainer);
-        mSearchContainer.setBackgroundColor(mActivity.getResources().getColor(
-                R.color.searchbox_background_color));
+        mSearchContainer.setBackgroundResource(R.drawable.m3e_search_pill_bg);
         mSearchView = (EditText) mSearchContainer.findViewById(R.id.search_view);
         mSearchView.setHint(mActivity.getString(mSearchHintResId));
         mSearchView.addTextChangedListener(new SearchTextWatcher());

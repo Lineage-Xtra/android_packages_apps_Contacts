@@ -31,6 +31,7 @@ import android.content.SyncStatusObserver;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.ContactsContract;
@@ -40,8 +41,11 @@ import androidx.annotation.LayoutRes;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -418,7 +422,6 @@ public class PeopleActivity extends AppCompatContactsActivity implements
         if (Log.isLoggable(Constants.PERFORMANCE_TAG, Log.DEBUG)) {
             Log.d(Constants.PERFORMANCE_TAG, "PeopleActivity.onCreate finish");
         }
-        getWindow().setBackgroundDrawable(null);
     }
 
     @SuppressWarnings("MissingSuperCall") // TODO: Fix me
@@ -556,6 +559,23 @@ public class PeopleActivity extends AppCompatContactsActivity implements
         invalidateOptionsMenuIfNeeded();
 
         mLayoutRoot = (CoordinatorLayout) findViewById(R.id.root);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
+        if (CompatUtils.isLollipopCompatible()) {
+            getWindow().setNavigationBarColor(
+                    ContextCompat.getColor(this, R.color.m3e_surface));
+        }
+        final View contentFrame = findViewById(R.id.content_frame);
+        if (contentFrame != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(contentFrame, (v, windowInsets) -> {
+                final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(insets.left, v.getPaddingTop(), insets.right, insets.bottom);
+                return windowInsets;
+            });
+        }
 
         if (mShouldSwitchToGroupView && !mIsRecreatedInstance) {
             mGroupUri = mRequest.getContactUri();
@@ -1041,7 +1061,7 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     // Reset toolbar and status bar color to Contacts theme color.
     private void resetToolBarStatusBarColor() {
         findViewById(R.id.toolbar_frame).setBackgroundColor(
-                ContextCompat.getColor(this, R.color.primary_color));
+                ContextCompat.getColor(this, R.color.actionbar_background_color));
         updateStatusBarBackground(ContextCompat.getColor(this, R.color.primary_color_dark));
     }
 

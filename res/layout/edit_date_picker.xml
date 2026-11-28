@@ -20,9 +20,15 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/date_view"
     style="@style/SpinnerButtonStyle"
+    android:background="@drawable/m3e_spinner_outlined_bg"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/editor_min_line_item_height"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:layout_marginEnd="4dp"
     android:layout_weight="1"
     android:textSize="@dimen/editor_form_text_size"
     android:textAlignment="viewStart"
-    android:paddingRight="@dimen/editor_spinner_right_padding" />
+    android:paddingStart="12dp"
+    android:paddingEnd="36dp" />

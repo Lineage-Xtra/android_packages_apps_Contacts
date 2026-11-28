@@ -27,38 +27,182 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="@dimen/first_card_marginTop"
+        android:paddingTop="14dp"
+        android:paddingBottom="24dp"
         android:id="@+id/card_container" >
+
+        <!-- M3E Quick Action Circles (Call, Message, Email, Map) -->
+        <LinearLayout
+            android:id="@+id/quickcontact_actions_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/quick_action_call"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/quick_action_call_icon"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/m3e_action_circle_ripple"
+                    android:padding="14dp"
+                    android:src="@drawable/quantum_ic_phone_vd_theme_24"
+                    android:tint="@color/m3e_action_circle_fg"
+                    android:contentDescription="@string/call_other" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/call_other"
+                    android:textColor="@color/primary_text_color"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/quick_action_message"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/quick_action_message_icon"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/m3e_action_circle_ripple"
+                    android:padding="14dp"
+                    android:src="@drawable/quantum_ic_message_vd_theme_24"
+                    android:tint="@color/m3e_action_circle_fg"
+                    android:contentDescription="@string/quickcontact_action_message" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/quickcontact_action_message"
+                    android:textColor="@color/primary_text_color"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/quick_action_email"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/quick_action_email_icon"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/m3e_action_circle_ripple"
+                    android:padding="14dp"
+                    android:src="@drawable/quantum_ic_email_vd_theme_24"
+                    android:tint="@color/m3e_action_circle_fg"
+                    android:contentDescription="@string/email_other" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/email_other"
+                    android:textColor="@color/primary_text_color"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/quick_action_map"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/quick_action_map_icon"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/m3e_action_circle_ripple"
+                    android:padding="14dp"
+                    android:src="@drawable/quantum_ic_place_vd_theme_24"
+                    android:tint="@color/m3e_action_circle_fg"
+                    android:contentDescription="@string/quickcontact_action_map" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/quickcontact_action_map"
+                    android:textColor="@color/primary_text_color"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <com.android.contacts.quickcontact.ExpandingEntryCardView
             style="@style/ExpandingEntryCardStyle"
             android:id="@+id/no_contact_data_card"
             android:visibility="gone"
-            cardview:cardCornerRadius="@dimen/expanding_entry_card_card_corner_radius" />
+            cardview:cardBackgroundColor="@android:color/transparent"
+            cardview:cardElevation="0dp"
+            cardview:cardCornerRadius="0dp" />
 
         <com.android.contacts.quickcontact.ExpandingEntryCardView
             style="@style/ExpandingEntryCardStyle"
             android:id="@+id/communication_card"
             android:visibility="gone"
-            cardview:cardCornerRadius="@dimen/expanding_entry_card_card_corner_radius" />
+            cardview:cardBackgroundColor="@android:color/transparent"
+            cardview:cardElevation="0dp"
+            cardview:cardCornerRadius="0dp" />
 
         <com.android.contacts.quickcontact.ExpandingEntryCardView
             style="@style/ExpandingEntryCardStyle"
             android:id="@+id/recent_card"
             android:visibility="gone"
-            cardview:cardCornerRadius="@dimen/expanding_entry_card_card_corner_radius" />
+            cardview:cardBackgroundColor="@android:color/transparent"
+            cardview:cardElevation="0dp"
+            cardview:cardCornerRadius="0dp" />
 
         <com.android.contacts.quickcontact.ExpandingEntryCardView
             style="@style/ExpandingEntryCardStyle"
             android:id="@+id/permission_explanation_card"
             android:visibility="gone"
-            cardview:cardCornerRadius="@dimen/expanding_entry_card_card_corner_radius"/>
+            cardview:cardBackgroundColor="@android:color/transparent"
+            cardview:cardElevation="0dp"
+            cardview:cardCornerRadius="0dp"/>
 
         <com.android.contacts.quickcontact.ExpandingEntryCardView
             style="@style/ExpandingEntryCardStyle"
             android:id="@+id/about_card"
             android:visibility="gone"
-            cardview:cardCornerRadius="@dimen/expanding_entry_card_card_corner_radius" />
+            cardview:cardBackgroundColor="@android:color/transparent"
+            cardview:cardElevation="0dp"
+            cardview:cardCornerRadius="0dp" />
 
         <include layout="@layout/quickcontact_collapsed_suggestion_card" />
         <include layout="@layout/quickcontact_expand_suggestion_card" />

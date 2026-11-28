@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/m3e_list_row_ripple">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/m3e_primary_container"/>
+            <stroke
+                android:width="2dp"
+                android:color="@color/m3e_surface_container"/>
+        </shape>
+    </item>
+</ripple>

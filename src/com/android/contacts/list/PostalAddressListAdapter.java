@@ -145,12 +145,14 @@ public class PostalAddressListAdapter extends ContactEntryListAdapter {
 
     protected void bindSectionHeaderAndDivider(final ContactListItemView view, int position) {
         final int section = getSectionForPosition(position);
+        final Placement placement = getItemPlacementInSection(position);
         if (getPositionForSection(section) == position) {
             String title = (String)getSections()[section];
             view.setSectionHeader(title);
         } else {
             view.setSectionHeader(null);
         }
+        view.setCardPlacement(placement.firstInSection, placement.lastInSection);
     }
 
     protected void bindName(final ContactListItemView view, Cursor cursor) {

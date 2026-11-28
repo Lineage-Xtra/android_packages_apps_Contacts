@@ -507,8 +507,10 @@ public class PhoneNumberListAdapter extends ContactEntryListAdapter {
         if (isSectionHeaderDisplayEnabled()) {
             Placement placement = getItemPlacementInSection(position);
             view.setSectionHeader(placement.firstInSection ? placement.sectionHeader : null);
+            view.setCardPlacement(placement.firstInSection, placement.lastInSection);
         } else {
             view.setSectionHeader(null);
+            view.setCardPlacement(true, true);
         }
     }
 

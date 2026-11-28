@@ -16,10 +16,17 @@
 
 package com.android.contacts.editor;
 
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
+import java.io.InputStream;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcel;
@@ -41,14 +48,17 @@ import android.provider.ContactsContract.CommonDataKinds.Website;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListPopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.android.contacts.editor.KindSectionView;
 import com.android.contacts.GeoUtil;
@@ -267,6 +277,227 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
         mLegacyKindSectionViews = (LinearLayout) findViewById(R.id.legacy_section_views);
         mMoreFields = findViewById(R.id.more_fields);
         mMoreFields.setOnClickListener(this);
+
+        final OnClickListener callingCardClickListener = new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                launchCallingCardEditor();
+            }
+        };
+        final View callingCardContainer = findViewById(R.id.editor_calling_card_container);
+        if (callingCardContainer != null) {
+            callingCardContainer.setOnClickListener(callingCardClickListener);
+        }
+        final ImageView callingCardPreview =
+                (ImageView) findViewById(R.id.editor_calling_card_preview);
+        if (callingCardPreview != null) {
+            final float cornerPx = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 22f, getResources().getDisplayMetrics());
+            callingCardPreview.setClipToOutline(true);
+            callingCardPreview.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    if (view.getWidth() <= 0 || view.getHeight() <= 0) {
+                        return;
+                    }
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), cornerPx);
+                }
+            });
+        }
+        final View callingCardBadge = findViewById(R.id.editor_calling_card_badge);
+        if (callingCardBadge != null) {
+            callingCardBadge.setOnClickListener(callingCardClickListener);
+        }
+    }
+
+    private ArrayList<String> getEditorPhoneNumbers() {
+        final ArrayList<String> result = new ArrayList<>();
+        if (mCurrentRawContactDelta != null) {
+            collectPhoneNumbers(mCurrentRawContactDelta, result);
+        }
+        if (mRawContactDeltas != null) {
+            for (int i = 0; i < mRawContactDeltas.size(); i++) {
+                final RawContactDelta delta = mRawContactDeltas.get(i);
+                if (delta != null && delta != mCurrentRawContactDelta) {
+                    collectPhoneNumbers(delta, result);
+                }
+            }
+        }
+        return result;
+    }
+
+    private void collectPhoneNumbers(RawContactDelta delta, ArrayList<String> out) {
+        final ArrayList<ValuesDelta> phones = delta.getMimeEntries(Phone.CONTENT_ITEM_TYPE);
+        if (phones == null) {
+            return;
+        }
+        for (ValuesDelta phone : phones) {
+            if (phone.isVisible() && !phone.isDelete()) {
+                final String number = phone.getAsString(Phone.NUMBER);
+                if (!TextUtils.isEmpty(number) && !out.contains(number)) {
+                    out.add(number);
+                }
+                final String normalized = phone.getAsString(Phone.NORMALIZED_NUMBER);
+                if (!TextUtils.isEmpty(normalized) && !out.contains(normalized)) {
+                    out.add(normalized);
+                }
+            }
+        }
+    }
+
+    private String getFirstEditorPhoneNumber() {
+        final ArrayList<String> numbers = getEditorPhoneNumbers();
+        return numbers.isEmpty() ? null : numbers.get(0);
+    }
+
+    private void launchCallingCardEditor() {
+        final String phoneNumber = getFirstEditorPhoneNumber();
+        if (TextUtils.isEmpty(phoneNumber)) {
+            Toast.makeText(getContext(), R.string.editor_calling_card_no_number,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Intent intent = new Intent();
+        intent.setComponent(new ComponentName(
+                "com.android.dialer",
+                "com.android.dialer.callingcard.CallingCardEditorActivity"));
+        intent.putExtra("EXTRA_PHONE_NUMBER", phoneNumber);
+        try {
+            getContext().startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(getContext(), R.string.missing_app, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) {
+            updateCallingCardPreviewState();
+        }
+    }
+
+    public void refreshCallingCardPreview() {
+        updateCallingCardPreviewState();
+    }
+
+    private void updateCallingCardPreviewState() {
+        final View container = findViewById(R.id.editor_calling_card_container);
+        final ImageView preview = (ImageView) findViewById(R.id.editor_calling_card_preview);
+        final View placeholder = findViewById(R.id.editor_calling_card_placeholder);
+        final TextView label = (TextView) findViewById(R.id.editor_calling_card_label);
+        if (container == null || preview == null || placeholder == null || label == null) {
+            return;
+        }
+        final ArrayList<String> phoneNumbers = getEditorPhoneNumbers();
+        if (phoneNumbers.isEmpty()) {
+            preview.setImageDrawable(null);
+            preview.setVisibility(View.GONE);
+            placeholder.setVisibility(View.VISIBLE);
+            label.setText(R.string.editor_calling_card_action);
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean hasCard = false;
+                Bitmap decodedBitmap = null;
+                for (String number : phoneNumbers) {
+                    final Uri imageUri = Uri.parse(
+                            "content://com.android.dialer.callingcard/image/"
+                                    + Uri.encode(number));
+                    decodedBitmap = decodeCallingCardBitmap(imageUri, 512);
+                    if (decodedBitmap == null) {
+                        decodedBitmap = queryCallingCardThumbnail(number);
+                    }
+                    if (decodedBitmap != null) {
+                        hasCard = true;
+                        break;
+                    }
+                    final Uri queryUri = Uri.parse(
+                            "content://com.android.dialer.callingcard/check/"
+                                    + Uri.encode(number));
+                    try (Cursor c = getContext().getContentResolver().query(
+                            queryUri, null, null, null, null)) {
+                        if (c != null && c.getCount() > 0) {
+                            hasCard = true;
+                            break;
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Failed calling card check for " + number, e);
+                    }
+                }
+                final boolean cardExists = hasCard;
+                final Bitmap resultBitmap = decodedBitmap;
+                container.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (resultBitmap != null) {
+                            preview.setImageBitmap(resultBitmap);
+                            preview.setVisibility(View.VISIBLE);
+                            preview.invalidateOutline();
+                            placeholder.setVisibility(View.GONE);
+                        } else {
+                            preview.setImageDrawable(null);
+                            preview.setVisibility(View.GONE);
+                            placeholder.setVisibility(View.VISIBLE);
+                            label.setText(cardExists
+                                    ? R.string.editor_calling_card_set
+                                    : R.string.editor_calling_card_action);
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private Bitmap queryCallingCardThumbnail(String number) {
+        final Uri dataUri = Uri.parse(
+                "content://com.android.dialer.callingcard/data/"
+                        + Uri.encode(number));
+        try (Cursor c = getContext().getContentResolver().query(
+                dataUri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                final byte[] bytes = c.getBlob(0);
+                if (bytes != null && bytes.length > 0) {
+                    return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed calling card blob query for " + number, e);
+        }
+        return null;
+    }
+
+    private Bitmap decodeCallingCardBitmap(Uri uri, int maxDim) {
+        try {
+            final BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    Log.w(TAG, "Null InputStream for calling card uri: " + uri);
+                    return null;
+                }
+                BitmapFactory.decodeStream(in, null, bounds);
+            }
+            int sampleSize = 1;
+            int w = bounds.outWidth;
+            int h = bounds.outHeight;
+            while (w > maxDim * 2 || h > maxDim * 2) {
+                sampleSize *= 2;
+                w /= 2;
+                h /= 2;
+            }
+            final BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sampleSize;
+            try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+                if (in == null) return null;
+                return BitmapFactory.decodeStream(in, null, opts);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to decode calling card image: " + uri, e);
+            return null;
+        }
     }
 
     @Override
@@ -529,6 +760,7 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
                 }
             }
         }
+        updateCallingCardPreviewState();
         if (mListener != null) mListener.onEditorsBound();
     }
 

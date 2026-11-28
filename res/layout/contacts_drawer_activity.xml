@@ -21,6 +21,7 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/m3e_surface"
     android:fitsSystemWindows="true"
     tools:openDrawer="start">
 
@@ -38,7 +39,7 @@
             android:id="@+id/content_frame"
             android:layout_width="match_parent"
             android:layout_height="fill_parent"
-            android:background="?android:attr/windowBackground" />
+            android:background="@color/m3e_surface" />
     </LinearLayout>
 
     <fragment

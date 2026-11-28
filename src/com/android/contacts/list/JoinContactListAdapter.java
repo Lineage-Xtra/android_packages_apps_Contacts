@@ -184,6 +184,8 @@ public class JoinContactListAdapter extends ContactListAdapter {
             case PARTITION_SUGGESTIONS: {
                 final ContactListItemView view = (ContactListItemView) itemView;
                 view.setSectionHeader(null);
+                view.setCardPlacement(cursor == null || cursor.isFirst(),
+                        cursor == null || cursor.isLast());
                 bindPhoto(view, partition, cursor);
                 bindNameAndViewId(view, cursor);
                 break;

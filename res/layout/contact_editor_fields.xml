@@ -24,27 +24,26 @@
             android:orientation="vertical" />
 
     <LinearLayout
-            style="@style/SelectableItem"
             android:id="@+id/more_fields"
             android:focusable="true"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/m3e_tonal_pill_bg"
             android:orientation="vertical">
 
-        <!-- See the comment for EditKindIconStyle in styles.xml, we use (16 + 24 + 32) dp of
-             padding (start margin + icon width + end margin) for this to line up with the start
-             of the edit fields. -->
         <TextView
-                android:background="?android:attr/selectableItemBackground"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/editor_min_line_item_height"
-                android:paddingStart="72dp"
-                android:gravity="center_vertical"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:gravity="center"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/editor_more_fields"
-                android:textAlignment="viewStart"
-                android:textColor="?android:attr/colorAccent"
-                android:textSize="@dimen/expanding_entry_card_title_text_size"/>
+                android:textColor="@color/m3e_on_primary_container"
+                android:textSize="14sp"/>
 
     </LinearLayout>
 

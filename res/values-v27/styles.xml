@@ -49,11 +49,13 @@
         <item name="favorites_padding_bottom">0dip</item>
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
-        <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+        <item name="android:statusBarColor">@color/m3e_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/m3e_surface</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
-    <style name="PeopleThemeAppCompat" parent="Theme.AppCompat.Light.DarkActionBar">
+    <style name="PeopleThemeAppCompat" parent="Theme.AppCompat.DayNight.DarkActionBar">
         <item name="android:forceDarkAllowed">true</item>
         <!-- Styles that require AppCompat compatibility, remember to update both sets -->
         <item name="android:actionBarStyle">@style/ContactsActionBarStyleAppCompat</item>
@@ -117,7 +119,9 @@
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
-        <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+        <item name="android:statusBarColor">@color/m3e_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/m3e_surface</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 

@@ -12,6 +12,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Outline;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.display.DisplayManager;
 import android.os.Trace;
@@ -26,6 +27,7 @@ import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.animation.AnimationUtils;
 import android.view.animation.Interpolator;
 import android.widget.EdgeEffect;
@@ -163,6 +165,8 @@ public class MultiShrinkScroller extends FrameLayout {
     private final boolean mIsTwoPanel;
     private final float mLandscapePhotoRatio;
     private final int mActionBarSize;
+    private final float mHeaderBottomCornerRadiusPx;
+    private float mCurrentHeaderCornerRadiusPx;
 
     // Objects used to perform color filtering on the header. These are stored as fields for
     // the sole purpose of avoiding "new" operations inside animation loops.
@@ -283,6 +287,8 @@ public class MultiShrinkScroller extends FrameLayout {
         // This value is approximately equal to the portrait ActionBar size. It isn't exactly the
         // same, since the landscape and portrait ActionBar sizes can be different.
         mMinimumPortraitHeaderHeight = mMinimumHeaderHeight;
+        mHeaderBottomCornerRadiusPx = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 28f, getResources().getDisplayMetrics());
         attributeArray.recycle();
     }
 
@@ -320,6 +326,26 @@ public class MultiShrinkScroller extends FrameLayout {
         mIsOpenContactSquare = isOpenContactSquare;
 
         mPhotoView = (QuickContactImageView) findViewById(R.id.photo);
+        if (!mIsTwoPanel && mPhotoViewContainer != null) {
+            mCurrentHeaderCornerRadiusPx = mHeaderBottomCornerRadiusPx;
+            mPhotoViewContainer.setClipToOutline(true);
+            mPhotoViewContainer.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    if (view.getWidth() <= 0 || view.getHeight() <= 0) {
+                        return;
+                    }
+                    final float radius = mCurrentHeaderCornerRadiusPx;
+                    if (radius > 0f) {
+                        // Shift top negative so only the bottom corners get rounded.
+                        outline.setRoundRect(0, -(int) radius, view.getWidth(),
+                                view.getHeight(), radius);
+                    } else {
+                        outline.setRect(0, 0, view.getWidth(), view.getHeight());
+                    }
+                }
+            });
+        }
 
         mTitleGradientView = findViewById(R.id.title_gradient);
         mTitleGradientView.setBackground(mTitleGradientDrawable);
@@ -1158,6 +1184,18 @@ public class MultiShrinkScroller extends FrameLayout {
         // We need to use toolbarLayoutParams to determine the height, since the layout
         // params can be updated before the height change is reflected inside the View#getHeight().
         final int toolbarHeight = getToolbarHeight();
+
+        if (!mIsTwoPanel && mPhotoViewContainer != null) {
+            final float collapseRange = Math.max(1f,
+                    mMaximumHeaderHeight - mMinimumHeaderHeight);
+            final float expansionRatio = Math.max(0f,
+                    Math.min(1f, (toolbarHeight - mMinimumHeaderHeight) / collapseRange));
+            final float targetRadius = mHeaderBottomCornerRadiusPx * Math.min(1f, expansionRatio * 2.5f);
+            if (Math.abs(targetRadius - mCurrentHeaderCornerRadiusPx) > 0.5f) {
+                mCurrentHeaderCornerRadiusPx = targetRadius;
+                mPhotoViewContainer.invalidateOutline();
+            }
+        }
 
         if (toolbarHeight <= mMinimumHeaderHeight && !mIsTwoPanel) {
             ViewCompat.setElevation(mPhotoViewContainer, mToolbarElevation);

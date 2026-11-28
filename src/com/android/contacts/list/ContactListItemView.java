@@ -100,6 +100,20 @@ public class ContactListItemView extends ViewGroup
     private int mNameTextViewTextSize;
     private int mHeaderWidth;
     private Drawable mActivatedBackgroundDrawable;
+    private Drawable mCardBackgroundDrawable;
+    private final Drawable[] mCardDrawables = new Drawable[4];
+    private int mCardPlacement = -1;
+    private boolean mIsFirstInSection = true;
+    private boolean mIsLastInSection = true;
+    private int mCardGapHalf;
+    private int mCardGroupGapBottom;
+    private int mCardEndMargin;
+    private int mCardNoHeaderStartMargin;
+    private int mHeaderTopGap;
+    private int mHeaderBottomGap;
+    private int mStarHeaderSize;
+    private int mHeaderStartInset;
+    private final Rect mCardBounds = new Rect();
     private int mVideoCallIconSize = 32;
     private int mVideoCallIconMargin = 16;
     private int mGapFromScrollBar = 20;
@@ -350,6 +364,18 @@ public class ContactListItemView extends ViewGroup
 
         mHeaderWidth =
                 getResources().getDimensionPixelSize(R.dimen.contact_list_section_header_width);
+        mCardGapHalf = getResources().getDimensionPixelSize(R.dimen.m3e_list_card_gap_half);
+        mCardGroupGapBottom =
+                getResources().getDimensionPixelSize(R.dimen.m3e_list_card_group_gap_bottom);
+        mCardEndMargin = getResources().getDimensionPixelSize(R.dimen.m3e_list_card_end_margin);
+        mCardNoHeaderStartMargin =
+                getResources().getDimensionPixelSize(R.dimen.m3e_list_card_no_header_start_margin);
+        final float density = getResources().getDisplayMetrics().density;
+        mHeaderTopGap = Math.round(10f * density);
+        mHeaderBottomGap = Math.round(6f * density);
+        mStarHeaderSize = Math.round(20f * density);
+        mHeaderStartInset = Math.round(6f * density);
+        updateCardDrawable();
 
         if (mActivatedBackgroundDrawable != null) {
             mActivatedBackgroundDrawable.setCallback(this);
@@ -453,8 +479,8 @@ public class ContactListItemView extends ViewGroup
             effectiveWidth = specWidth - getPaddingLeft() - getPaddingRight();
         }
 
-        if (mIsSectionHeaderEnabled) {
-            effectiveWidth -= mHeaderWidth;
+        if (getPaddingLeft() == 0 && getPaddingRight() >= 0) {
+            effectiveWidth -= mCardNoHeaderStartMargin;
         }
 
         if (mSupportVideoCallIcon) {
@@ -594,11 +620,23 @@ public class ContactListItemView extends ViewGroup
         // Make sure height is at least the preferred height
         height = Math.max(height, preferredHeight);
 
-        // Measure the header if it is visible.
-        if (mHeaderView != null && mHeaderView.getVisibility() == VISIBLE) {
-            mHeaderView.measure(
-                    MeasureSpec.makeMeasureSpec(mHeaderWidth, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+        height += getCardTopInset() + getCardBottomInset();
+
+        // Measure the inline top section header if visible, and reserve vertical space for it.
+        if (mIsSectionHeaderEnabled && mHeaderView != null
+                && mHeaderView.getVisibility() == VISIBLE) {
+            if (mHeaderView instanceof ImageView) {
+                mHeaderView.measure(
+                        MeasureSpec.makeMeasureSpec(mStarHeaderSize, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(mStarHeaderSize, MeasureSpec.EXACTLY));
+            } else {
+                final int headerMaxWidth = Math.max(0,
+                        specWidth - mCardNoHeaderStartMargin - mCardEndMargin);
+                mHeaderView.measure(
+                        MeasureSpec.makeMeasureSpec(headerMaxWidth, MeasureSpec.AT_MOST),
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            }
+            height += mHeaderView.getMeasuredHeight() + mHeaderTopGap + mHeaderBottomGap;
         }
 
         setMeasuredDimension(specWidth, height);
@@ -609,34 +647,48 @@ public class ContactListItemView extends ViewGroup
         final int height = bottom - top;
         final int width = right - left;
 
-        // Determine the vertical bounds by laying out the header first.
-        int topBound = 0;
-        int bottomBound = height;
+        // Place visible section headers on top of the section's grouped cards.
+        final boolean hasVisibleHeader =
+                mIsSectionHeaderEnabled && mHeaderView != null && mHeaderView.getVisibility() == VISIBLE;
+        final int headerSpace = hasVisibleHeader
+                ? (mHeaderView.getMeasuredHeight() + mHeaderTopGap + mHeaderBottomGap)
+                : 0;
+
+        final int topInset = getCardTopInset();
+        final int bottomInset = getCardBottomInset();
+        int topBound = headerSpace + topInset;
+        int bottomBound = height - bottomInset;
         int leftBound = getPaddingLeft();
         int rightBound = width - getPaddingRight();
 
         final boolean isLayoutRtl = ViewUtil.isViewLayoutRtl(this);
-
-        // Put the section header on the left side of the contact view.
-        if (mIsSectionHeaderEnabled) {
-            if (mHeaderView != null) {
-                int headerHeight = mHeaderView.getMeasuredHeight();
-                int headerTopBound = (bottomBound + topBound - headerHeight) / 2 + mTextOffsetTop;
-
-                mHeaderView.layout(
-                        isLayoutRtl ? rightBound - mHeaderWidth : leftBound,
-                        headerTopBound,
-                        isLayoutRtl ? rightBound : leftBound + mHeaderWidth,
-                        headerTopBound + headerHeight);
-            }
-            if (isLayoutRtl) {
-                rightBound -= mHeaderWidth;
-            } else {
-                leftBound += mHeaderWidth;
-            }
+        if (isLayoutRtl) {
+            rightBound -= mCardNoHeaderStartMargin;
+        } else {
+            leftBound += mCardNoHeaderStartMargin;
         }
 
         mBoundsWithoutHeader.set(left + leftBound, topBound, left + rightBound, bottomBound);
+        final int cardLeft = isLayoutRtl ? mCardEndMargin : leftBound;
+        final int cardRight = isLayoutRtl ? rightBound : Math.max(leftBound, width - mCardEndMargin);
+        mCardBounds.set(cardLeft, topBound, cardRight, bottomBound);
+        if (mCardBackgroundDrawable != null) {
+            mCardBackgroundDrawable.setBounds(mCardBounds);
+        }
+
+        if (hasVisibleHeader) {
+            final int headerMeasuredW = mHeaderView.getMeasuredWidth();
+            final int headerMeasuredH = mHeaderView.getMeasuredHeight();
+            final int headerTop = mHeaderTopGap;
+            final int headerLeft = isLayoutRtl
+                    ? (cardRight - mHeaderStartInset - headerMeasuredW)
+                    : (cardLeft + mHeaderStartInset);
+            mHeaderView.layout(
+                    headerLeft,
+                    headerTop,
+                    headerLeft + headerMeasuredW,
+                    headerTop + headerMeasuredH);
+        }
         mLeftOffset = left + leftBound;
         mRightOffset = left + rightBound;
         if (isLayoutRtl) {
@@ -947,19 +999,34 @@ public class ContactListItemView extends ViewGroup
     @Override
     protected void drawableStateChanged() {
         super.drawableStateChanged();
+        if (mCardBackgroundDrawable != null) {
+            mCardBackgroundDrawable.setState(getDrawableState());
+        }
         if (mActivatedStateSupported) {
             mActivatedBackgroundDrawable.setState(getDrawableState());
         }
     }
 
     @Override
+    public void drawableHotspotChanged(float x, float y) {
+        super.drawableHotspotChanged(x, y);
+        if (mCardBackgroundDrawable != null) {
+            mCardBackgroundDrawable.setHotspot(x, y);
+        }
+    }
+
+    @Override
     protected boolean verifyDrawable(Drawable who) {
-        return who == mActivatedBackgroundDrawable || super.verifyDrawable(who);
+        return who == mCardBackgroundDrawable || who == mActivatedBackgroundDrawable
+                || super.verifyDrawable(who);
     }
 
     @Override
     public void jumpDrawablesToCurrentState() {
         super.jumpDrawablesToCurrentState();
+        if (mCardBackgroundDrawable != null) {
+            mCardBackgroundDrawable.jumpToCurrentState();
+        }
         if (mActivatedStateSupported) {
             mActivatedBackgroundDrawable.jumpToCurrentState();
         }
@@ -967,11 +1034,73 @@ public class ContactListItemView extends ViewGroup
 
     @Override
     public void dispatchDraw(Canvas canvas) {
+        if (mCardBackgroundDrawable != null && !mCardBounds.isEmpty()) {
+            mCardBackgroundDrawable.setBounds(mCardBounds);
+            mCardBackgroundDrawable.draw(canvas);
+        }
         if (mActivatedStateSupported && isActivated()) {
             mActivatedBackgroundDrawable.draw(canvas);
         }
 
         super.dispatchDraw(canvas);
+    }
+
+    /**
+     * Configures the M3E grouped card corner radii and vertical gaps for this contact row.
+     */
+    public void setCardPlacement(boolean firstInSection, boolean lastInSection) {
+        if (mIsFirstInSection == firstInSection && mIsLastInSection == lastInSection
+                && mCardBackgroundDrawable != null) {
+            return;
+        }
+        mIsFirstInSection = firstInSection;
+        mIsLastInSection = lastInSection;
+        updateCardDrawable();
+    }
+
+    private int getCardTopInset() {
+        return mIsFirstInSection ? (mCardGapHalf * 2) : mCardGapHalf;
+    }
+
+    private int getCardBottomInset() {
+        return mIsLastInSection ? mCardGroupGapBottom : mCardGapHalf;
+    }
+
+    private void updateCardDrawable() {
+        final int placement;
+        final int resId;
+        if (mIsFirstInSection && mIsLastInSection) {
+            placement = 0;
+            resId = R.drawable.m3e_card_single;
+        } else if (mIsFirstInSection) {
+            placement = 1;
+            resId = R.drawable.m3e_card_top;
+        } else if (mIsLastInSection) {
+            placement = 3;
+            resId = R.drawable.m3e_card_bottom;
+        } else {
+            placement = 2;
+            resId = R.drawable.m3e_card_middle;
+        }
+        if (mCardPlacement == placement && mCardBackgroundDrawable != null) {
+            return;
+        }
+        mCardPlacement = placement;
+        Drawable cached = mCardDrawables[placement];
+        if (cached == null) {
+            cached = ContextCompat.getDrawable(getContext(), resId);
+            if (cached != null) {
+                cached.setCallback(this);
+            }
+            mCardDrawables[placement] = cached;
+        }
+        mCardBackgroundDrawable = cached;
+        if (mCardBackgroundDrawable != null) {
+            mCardBackgroundDrawable.setState(getDrawableState());
+            if (!mCardBounds.isEmpty()) {
+                mCardBackgroundDrawable.setBounds(mCardBounds);
+            }
+        }
     }
 
     /**
@@ -1008,7 +1137,8 @@ public class ContactListItemView extends ViewGroup
         mHeaderView = new TextView(getContext());
         final TextView headerTextView = (TextView) mHeaderView;
         headerTextView.setTextAppearance(getContext(), R.style.SectionHeaderStyle);
-        headerTextView.setGravity(Gravity.CENTER_HORIZONTAL);
+        headerTextView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        headerTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         updateHeaderText(headerTextView, title);
         addView(headerTextView);
     }
@@ -1028,11 +1158,12 @@ public class ContactListItemView extends ViewGroup
     private void addStarImageHeader() {
         mHeaderView = new ImageView(getContext());
         final ImageView headerImageView = (ImageView) mHeaderView;
+        headerImageView.setScaleType(ScaleType.FIT_CENTER);
         headerImageView.setImageDrawable(
                 getResources().getDrawable(R.drawable.quantum_ic_star_vd_theme_24,
                         getContext().getTheme()));
-        headerImageView.setImageTintList(ColorStateList.valueOf(getResources()
-                .getColor(R.color.material_star_pink)));
+        headerImageView.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(getContext(), R.color.m3e_primary)));
         headerImageView.setContentDescription(
                 getContext().getString(R.string.contactsFavoritesLabel));
         headerImageView.setVisibility(View.VISIBLE);

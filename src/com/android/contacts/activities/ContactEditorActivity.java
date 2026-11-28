@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 
 import androidx.appcompat.widget.Toolbar;
 
@@ -314,12 +315,17 @@ public class ContactEditorActivity extends AppCompatContactsActivity
         mToolbar = (Toolbar) findViewById(R.id.toolbar);
         MoreContactUtils.setupEdgeToEdge(this, new EdgeToEdgeInsetHandler(mToolbar));
         setSupportActionBar(mToolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+            getSupportActionBar().setHomeAsUpIndicator(R.drawable.quantum_ic_close_vd_theme_24);
+        }
         if (Intent.ACTION_EDIT.equals(action)) {
             mActionBarTitleResId = R.string.contact_editor_title_existing_contact;
         } else {
             mActionBarTitleResId = R.string.contact_editor_title_new_contact;
         }
-        mToolbar.setTitle(mActionBarTitleResId);
+        mToolbar.setTitle(null);
         // Set activity title for Talkback
         setTitle(mActionBarTitleResId);
 
@@ -332,7 +338,7 @@ public class ContactEditorActivity extends AppCompatContactsActivity
             mActionBarTitleResId = savedState.getInt(STATE_ACTION_BAR_TITLE);
             mPhotoUri = Uri.parse(savedState.getString(STATE_PHOTO_URI));
 
-            mToolbar.setTitle(mActionBarTitleResId);
+            mToolbar.setTitle(null);
         }
 
         // Set listeners
@@ -344,6 +350,16 @@ public class ContactEditorActivity extends AppCompatContactsActivity
 
         if (Intent.ACTION_INSERT.equals(action)) {
             DynamicShortcuts.reportShortcutUsed(this, DynamicShortcuts.SHORTCUT_ADD_CONTACT);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        final View rawView = findViewById(R.id.raw_contacts_editor_view);
+        if (rawView instanceof com.android.contacts.editor.RawContactEditorView) {
+            ((com.android.contacts.editor.RawContactEditorView) rawView)
+                    .refreshCallingCardPreview();
         }
     }
 

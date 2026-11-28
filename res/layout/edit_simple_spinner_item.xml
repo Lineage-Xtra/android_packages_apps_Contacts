@@ -22,10 +22,12 @@
     android:id="@android:id/text1"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/editTextBackground"
+    android:background="@null"
     android:gravity="center_vertical"
     android:paddingStart="0dp"
     android:paddingEnd="0dp"
     android:maxLines="1"
+    android:textColor="@color/primary_text_color"
+    android:textSize="@dimen/editor_form_text_size"
     android:textAlignment="viewStart"
     android:ellipsize="end" />

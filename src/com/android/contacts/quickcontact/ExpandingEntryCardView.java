@@ -270,6 +270,7 @@ public class ExpandingEntryCardView extends CardView {
     /** The ViewGroup to run the expand/collapse animation on */
     private ViewGroup mAnimationViewGroup;
     private final int mDividerLineHeightPixels;
+    private final int mEntryCardGapPixels;
     /**
      * List to hold the separators. This saves us from reconstructing every expand/collapse and
      * provides a smoother animation.
@@ -308,6 +309,7 @@ public class ExpandingEntryCardView extends CardView {
         mExpandCollapseButton.setOnClickListener(mExpandCollapseButtonListener);
         mDividerLineHeightPixels = getResources()
                 .getDimensionPixelSize(R.dimen.divider_line_height);
+        mEntryCardGapPixels = Math.round(2f * getResources().getDisplayMetrics().density);
     }
 
     /**
@@ -370,13 +372,37 @@ public class ExpandingEntryCardView extends CardView {
     private void insertEntriesIntoViewGroup() {
         mEntriesViewGroup.removeAllViews();
 
-        for (View view : getViewsToDisplay(mIsExpanded)) {
+        final List<View> views = getViewsToDisplay(mIsExpanded);
+        final boolean hasExpandButton = mCollapsedEntriesCount < mNumEntries
+                && !mIsAlwaysExpanded;
+        final int count = views.size();
+        for (int i = 0; i < count; i++) {
+            final View view = views.get(i);
+            final boolean isFirst = (i == 0);
+            final boolean isLastInGroup = (i == count - 1) && !hasExpandButton;
+            final int bgRes;
+            if (isFirst && isLastInGroup) {
+                bgRes = R.drawable.m3e_card_single;
+            } else if (isFirst) {
+                bgRes = R.drawable.m3e_card_top;
+            } else if (isLastInGroup) {
+                bgRes = R.drawable.m3e_card_bottom;
+            } else {
+                bgRes = R.drawable.m3e_card_middle;
+            }
+            view.setBackgroundResource(bgRes);
             mEntriesViewGroup.addView(view);
+            if (view.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                final LinearLayout.LayoutParams lp =
+                        (LinearLayout.LayoutParams) view.getLayoutParams();
+                lp.bottomMargin = isLastInGroup ? 0 : mEntryCardGapPixels;
+                view.setLayoutParams(lp);
+            }
         }
 
         removeView(mExpandCollapseButton);
-        if (mCollapsedEntriesCount < mNumEntries
-                && mExpandCollapseButton.getParent() == null && !mIsAlwaysExpanded) {
+        if (hasExpandButton && mExpandCollapseButton.getParent() == null) {
+            mExpandCollapseButton.setBackgroundResource(R.drawable.m3e_card_bottom);
             mContainer.addView(mExpandCollapseButton, -1);
         }
     }
@@ -390,16 +416,6 @@ public class ExpandingEntryCardView extends CardView {
         if (isExpanded) {
             for (int i = 0; i < mEntryViews.size(); i++) {
                 List<View> viewList = mEntryViews.get(i);
-                if (i > 0) {
-                    View separator;
-                    if (mSeparators.size() <= i - 1) {
-                        separator = generateSeparator(viewList.get(0));
-                        mSeparators.add(separator);
-                    } else {
-                        separator = mSeparators.get(i - 1);
-                    }
-                    viewsToDisplay.add(separator);
-                }
                 for (View view : viewList) {
                     viewsToDisplay.add(view);
                 }
@@ -413,16 +429,6 @@ public class ExpandingEntryCardView extends CardView {
             for (int i = 0; i < mEntryViews.size() && numInViewGroup < mCollapsedEntriesCount;
                     i++) {
                 List<View> entryViewList = mEntryViews.get(i);
-                if (i > 0) {
-                    View separator;
-                    if (mSeparators.size() <= i - 1) {
-                        separator = generateSeparator(entryViewList.get(0));
-                        mSeparators.add(separator);
-                    } else {
-                        separator = mSeparators.get(i - 1);
-                    }
-                    viewsToDisplay.add(separator);
-                }
                 viewsToDisplay.add(entryViewList.get(0));
                 numInViewGroup++;
 
@@ -901,8 +907,7 @@ public class ExpandingEntryCardView extends CardView {
         }
         mTitleTextView.setText(title);
         mTitleTextView.setVisibility(TextUtils.isEmpty(title) ? View.GONE : View.VISIBLE);
-        findViewById(R.id.title_separator).setVisibility(TextUtils.isEmpty(title) ?
-                View.GONE : View.VISIBLE);
+        findViewById(R.id.title_separator).setVisibility(View.GONE);
         // If the title is set after children have been added, reset the top entry's padding to
         // the default. Else if the title is cleared after children have been added, set
         // the extra top padding

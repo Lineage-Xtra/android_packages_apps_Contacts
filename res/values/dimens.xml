@@ -315,7 +315,13 @@
     <!-- Width of the floating action button -->
     <dimen name="floating_action_button_width">56dp</dimen>
     <!-- Z translation of the floating action button -->
-    <dimen name="floating_action_button_translation_z">8dp</dimen>
+    <dimen name="floating_action_button_translation_z">4dp</dimen>
+    <dimen name="floating_action_button_corner_radius">18dp</dimen>
+    <!-- M3E grouped list card dimensions -->
+    <dimen name="m3e_list_card_gap_half">1dp</dimen>
+    <dimen name="m3e_list_card_group_gap_bottom">6dp</dimen>
+    <dimen name="m3e_list_card_end_margin">16dp</dimen>
+    <dimen name="m3e_list_card_no_header_start_margin">16dp</dimen>
     <!-- Padding to be applied to the bottom of lists to make space for the floating action
          button -->
     <dimen name="floating_action_button_list_bottom_padding">88dp</dimen>

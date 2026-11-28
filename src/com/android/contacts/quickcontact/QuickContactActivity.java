@@ -36,6 +36,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -94,7 +95,10 @@ import android.view.WindowManager;
 import android.widget.Toast;
 import android.widget.Toolbar;
 
+import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.os.BuildCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.palette.graphics.Palette;
@@ -292,6 +296,12 @@ public class QuickContactActivity extends ContactsActivity {
     private ExpandingEntryCardView mContactCard;
     private ExpandingEntryCardView mNoContactDetailsCard;
     private ExpandingEntryCardView mAboutCard;
+    private View mQuickActionsRow;
+    private View mQuickActionCall;
+    private View mQuickActionMessage;
+    private View mQuickActionEmail;
+    private View mQuickActionMap;
+    private View mContentScroller;
 
     private long mPreviousContactId = 0;
 
@@ -753,6 +763,12 @@ public class QuickContactActivity extends ContactsActivity {
         mAboutCard.setOnCreateContextMenuListener(mEntryContextMenuListener);
 
         mPhotoView = (QuickContactImageView) findViewById(R.id.photo);
+        mContentScroller = findViewById(R.id.content_scroller);
+        mQuickActionsRow = findViewById(R.id.quickcontact_actions_row);
+        mQuickActionCall = findViewById(R.id.quick_action_call);
+        mQuickActionMessage = findViewById(R.id.quick_action_message);
+        mQuickActionEmail = findViewById(R.id.quick_action_email);
+        mQuickActionMap = findViewById(R.id.quick_action_map);
         final View transparentView = findViewById(R.id.transparent_view);
         if (mScroller != null) {
             transparentView.setOnClickListener(
@@ -764,14 +780,12 @@ public class QuickContactActivity extends ContactsActivity {
                     });
         }
 
-        // Allow a shadow to be shown under the toolbar.
-        ViewUtil.addRectangularOutlineProvider(findViewById(R.id.toolbar_parent), getResources());
-
         final Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         MoreContactUtils.setupEdgeToEdge(
                 this, new EdgeToEdgeInsetHandler(findViewById(R.id.toolbar_parent)));
         setActionBar(toolbar);
         getActionBar().setTitle(null);
+        toolbar.setNavigationIcon(R.drawable.m3e_quickcontact_back_pill);
         // Put a TextView with a known resource id into the ActionBar. This allows us to easily
         // find the correct TextView location & size later.
         toolbar.addView(getLayoutInflater().inflate(R.layout.quickcontact_title_placeholder, null));
@@ -1091,7 +1105,114 @@ public class QuickContactActivity extends ContactsActivity {
         final List<DataItem> emailDataItems = dataItemsMap.get(Email.CONTENT_ITEM_TYPE);
         mOnlyOneEmail = emailDataItems != null && emailDataItems.size() == 1;
 
+        bindQuickActionButtons(cp2DataCardModel);
         populateContactAndAboutCard(cp2DataCardModel, /* shouldAddPhoneticName */ true);
+    }
+
+    private void bindQuickActionButtons(Cp2DataCardModel model) {
+        if (mQuickActionsRow == null || model == null || model.dataItemsMap == null) {
+            return;
+        }
+        String primaryNumber = null;
+        final List<DataItem> phoneItems = model.dataItemsMap.get(Phone.CONTENT_ITEM_TYPE);
+        if (phoneItems != null) {
+            for (DataItem item : phoneItems) {
+                if (item instanceof PhoneDataItem) {
+                    final String number = ((PhoneDataItem) item).getNumber();
+                    if (!TextUtils.isEmpty(number)) {
+                        if (primaryNumber == null || item.isSuperPrimary()) {
+                            primaryNumber = number;
+                            if (item.isSuperPrimary()) break;
+                        }
+                    }
+                }
+            }
+        }
+
+        String primaryEmail = null;
+        final List<DataItem> emailItems = model.dataItemsMap.get(Email.CONTENT_ITEM_TYPE);
+        if (emailItems != null) {
+            for (DataItem item : emailItems) {
+                if (item instanceof EmailDataItem) {
+                    final String addr = ((EmailDataItem) item).getAddress();
+                    if (!TextUtils.isEmpty(addr)) {
+                        if (primaryEmail == null || item.isSuperPrimary()) {
+                            primaryEmail = addr;
+                            if (item.isSuperPrimary()) break;
+                        }
+                    }
+                }
+            }
+        }
+
+        String primaryAddress = null;
+        final List<DataItem> postalItems = model.dataItemsMap.get(StructuredPostal.CONTENT_ITEM_TYPE);
+        if (postalItems != null) {
+            for (DataItem item : postalItems) {
+                if (item instanceof StructuredPostalDataItem) {
+                    final String formatted = ((StructuredPostalDataItem) item).getFormattedAddress();
+                    if (!TextUtils.isEmpty(formatted)) {
+                        if (primaryAddress == null || item.isSuperPrimary()) {
+                            primaryAddress = formatted;
+                            if (item.isSuperPrimary()) break;
+                        }
+                    }
+                }
+            }
+        }
+
+        final boolean hasAnyAction = !TextUtils.isEmpty(primaryNumber)
+                || !TextUtils.isEmpty(primaryEmail)
+                || !TextUtils.isEmpty(primaryAddress);
+        mQuickActionsRow.setVisibility(hasAnyAction ? View.VISIBLE : View.GONE);
+        if (!hasAnyAction) {
+            return;
+        }
+
+        final Intent callIntent = !TextUtils.isEmpty(primaryNumber)
+                && PhoneCapabilityTester.isPhone(this)
+                ? CallUtil.getCallIntent(primaryNumber) : null;
+        final Intent smsIntent = !TextUtils.isEmpty(primaryNumber)
+                ? new Intent(Intent.ACTION_SENDTO,
+                        Uri.fromParts(ContactsUtils.SCHEME_SMSTO, primaryNumber, null))
+                : null;
+        final Intent emailIntent = !TextUtils.isEmpty(primaryEmail)
+                ? new Intent(Intent.ACTION_SENDTO,
+                        Uri.fromParts(ContactsUtils.SCHEME_MAILTO, primaryEmail, null))
+                : null;
+        final Intent mapIntent = !TextUtils.isEmpty(primaryAddress)
+                ? StructuredPostalUtils.getViewPostalAddressIntent(primaryAddress)
+                : null;
+
+        configureQuickActionButton(mQuickActionCall, callIntent);
+        configureQuickActionButton(mQuickActionMessage, smsIntent);
+        configureQuickActionButton(mQuickActionEmail, emailIntent);
+        configureQuickActionButton(mQuickActionMap, mapIntent);
+    }
+
+    private void configureQuickActionButton(View button, final Intent intent) {
+        if (button == null) {
+            return;
+        }
+        final boolean enabled = intent != null;
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1.0f : 0.38f);
+        if (enabled) {
+            button.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    try {
+                        ImplicitIntentsUtil.startActivityOutsideApp(QuickContactActivity.this,
+                                intent);
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(QuickContactActivity.this,
+                                R.string.missing_app, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        } else {
+            button.setOnClickListener(null);
+        }
     }
 
     private void showActivity() {
@@ -2318,6 +2439,17 @@ public class QuickContactActivity extends ContactsActivity {
         mColorFilter = new PorterDuffColorFilter(mColorFilterColor, PorterDuff.Mode.SRC_ATOP);
         mContactCard.setColorAndFilter(mColorFilterColor, mColorFilter);
         mAboutCard.setColorAndFilter(mColorFilterColor, mColorFilter);
+
+        if (mContentScroller != null) {
+            final int nightModeFlags = getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK;
+            final boolean isNight = (nightModeFlags == Configuration.UI_MODE_NIGHT_YES);
+            final int baseSurface = ContextCompat.getColor(this, R.color.m3e_surface);
+            final int backdropColor = isNight
+                    ? ColorUtils.blendARGB(baseSurface, mColorFilterColor, 0.06f)
+                    : baseSurface;
+            mContentScroller.setBackgroundColor(backdropColor);
+        }
     }
 
     private void updateStatusBarColor() {
@@ -2742,9 +2874,21 @@ public class QuickContactActivity extends ContactsActivity {
                 if (deleteCardItem != null) deleteCardItem.setEnabled(hasCard);
             }
 
+            tintActionBarIconWhite(starredMenuItem);
+            tintActionBarIconWhite(editMenuItem);
+
             return true;
         }
         return false;
+    }
+
+    private void tintActionBarIconWhite(MenuItem item) {
+        if (item == null || item.getIcon() == null) {
+            return;
+        }
+        final Drawable wrapped = DrawableCompat.wrap(item.getIcon().mutate());
+        DrawableCompat.setTint(wrapped, Color.WHITE);
+        item.setIcon(wrapped);
     }
 
     @Override

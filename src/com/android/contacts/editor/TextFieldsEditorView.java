@@ -42,6 +42,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import androidx.core.content.ContextCompat;
 
 import com.android.contacts.ContactsUtils;
 import com.android.contacts.R;
@@ -301,11 +302,22 @@ public class TextFieldsEditorView extends LabeledEditorView {
         for (int index = 0; index < fieldCount; index++) {
             final EditField field = kind.fieldList.get(index);
             final EditText fieldView = new EditText(getContext());
-            fieldView.setLayoutParams(new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,
-                    LayoutParams.WRAP_CONTENT));
+            final float density = getResources().getDisplayMetrics().density;
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Math.round(4f * density);
+            lp.bottomMargin = Math.round(4f * density);
+            lp.setMarginEnd(Math.round(4f * density));
+            fieldView.setLayoutParams(lp);
+            fieldView.setBackgroundResource(R.drawable.m3e_editor_input_bg);
+            final int padH = Math.round(12f * density);
+            final int padV = Math.round(10f * density);
+            fieldView.setPaddingRelative(padH, padV, padH, padV);
+            fieldView.setTextColor(ContextCompat.getColor(getContext(), R.color.primary_text_color));
             fieldView.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                     getResources().getDimension(R.dimen.editor_form_text_size));
-            fieldView.setHintTextColor(mHintTextColorUnfocused);
+            fieldView.setHintTextColor(ContextCompat.getColor(getContext(),
+                    R.color.secondary_text_color));
             mFieldEditTexts[index] = fieldView;
             fieldView.setId(vig.getId(state, kind, entry, index));
             if (field.titleRes > 0) {

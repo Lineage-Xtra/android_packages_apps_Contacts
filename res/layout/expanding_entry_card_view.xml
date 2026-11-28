@@ -25,16 +25,20 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:lines="1"
-        android:padding="@dimen/expanding_entry_card_title_padding"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp"
+        android:fontFamily="sans-serif-medium"
         android:singleLine="true"
-        android:textSize="@dimen/expanding_entry_card_title_text_size"
+        android:textColor="@color/secondary_text_color"
+        android:textSize="14sp"
         android:visibility="gone" />
 
     <View
         android:id="@+id/title_separator"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/divider_line_height"
-        android:background="@color/divider_line_color_light"
+        android:layout_height="0dp"
         android:visibility="gone" />
 
     <LinearLayout

@@ -104,7 +104,14 @@ public class ViewUtil {
      */
     public static void setupFloatingActionButton(View view, Resources res) {
         if (CompatUtils.isLollipopCompatible()) {
-            view.setOutlineProvider(OVAL_OUTLINE_PROVIDER);
+            final int cornerRadius = res.getDimensionPixelSize(
+                    R.dimen.floating_action_button_corner_radius);
+            view.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, Outline outline) {
+                    outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), cornerRadius);
+                }
+            });
             view.setTranslationZ(
                     res.getDimensionPixelSize(R.dimen.floating_action_button_translation_z));
         }

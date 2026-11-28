@@ -17,8 +17,16 @@
     style="?android:attr/buttonBarButtonStyle"
     android:id="@+id/editor_menu_save_button"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
+    android:layout_height="38dp"
+    android:minWidth="0dp"
+    android:minHeight="38dp"
+    android:layout_marginEnd="12dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:background="@drawable/m3e_save_pill_bg"
+    android:fontFamily="sans-serif-medium"
+    android:textAllCaps="false"
     android:text="@string/menu_save"
-    android:textColor="@color/action_bar_button_text_color"
+    android:textColor="@color/m3e_on_primary"
     android:textSize="14sp">
 </Button>

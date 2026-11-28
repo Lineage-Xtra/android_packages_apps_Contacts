@@ -18,12 +18,14 @@ package com.android.contacts.editor;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Outline;
 import android.net.Uri;
 import android.provider.ContactsContract;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.RelativeLayout;
 
 import com.android.contacts.ContactPhotoManager;
@@ -90,6 +92,20 @@ public class PhotoEditorView extends RelativeLayout implements View.OnClickListe
         mPhotoIconOverlay = findViewById(R.id.photo_icon_overlay);
         mPhotoTouchInterceptOverlay = findViewById(R.id.photo_touch_intercept_overlay);
 
+        final ViewOutlineProvider ovalProvider = new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        };
+        if (mPhotoImageView != null) {
+            mPhotoImageView.setClipToOutline(true);
+            mPhotoImageView.setOutlineProvider(ovalProvider);
+        }
+        if (mPhotoTouchInterceptOverlay != null) {
+            mPhotoTouchInterceptOverlay.setClipToOutline(true);
+            mPhotoTouchInterceptOverlay.setOutlineProvider(ovalProvider);
+        }
     }
 
     public void setListener(Listener listener) {
@@ -106,8 +122,9 @@ public class PhotoEditorView extends RelativeLayout implements View.OnClickListe
                     R.string.editor_contact_photo_content_description));
         } else {
             mPhotoIcon.setVisibility(View.VISIBLE);
-            mPhotoIconOverlay.setVisibility(View.VISIBLE);
+            mPhotoIconOverlay.setVisibility(View.GONE);
             mPhotoTouchInterceptOverlay.setOnClickListener(this);
+            mPhotoIcon.setOnClickListener(this);
             updatePhotoDescription();
         }
     }
@@ -145,25 +162,7 @@ public class PhotoEditorView extends RelativeLayout implements View.OnClickListe
     }
 
     private void adjustDimensions() {
-        // Follow the same logic as MultiShrinkScroll.initialize
-        SchedulingUtils.doOnPreDraw(this, /* drawNextFrame =*/ false, new Runnable() {
-            @Override
-            public void run() {
-                final int photoHeight, photoWidth;
-                if (mIsTwoPanel) {
-                    photoHeight = getHeight();
-                    photoWidth = (int) (photoHeight * mLandscapePhotoRatio);
-                } else {
-                    // Make the photo slightly shorter that it is wide
-                    photoWidth = getWidth();
-                    photoHeight = (int) (photoWidth / mPortraitPhotoRatio);
-                }
-                final ViewGroup.LayoutParams layoutParams = getLayoutParams();
-                layoutParams.height = photoHeight;
-                layoutParams.width = photoWidth;
-                setLayoutParams(layoutParams);
-            }
-        });
+        // M3E dual hero layout keeps PhotoEditorView as a fixed circular avatar.
     }
 
     /**
