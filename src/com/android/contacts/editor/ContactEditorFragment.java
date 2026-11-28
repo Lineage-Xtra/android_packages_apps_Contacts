@@ -1647,6 +1647,7 @@ public class ContactEditorFragment extends Fragment
             return; // Raw contact deleted?
         }
         mAggregationSuggestionPopup = new ListPopupWindow(mContext, null);
+        EditorUiUtils.applyM3ePopupStyle(mContext, mAggregationSuggestionPopup);
         mAggregationSuggestionPopup.setAnchorView(anchorView);
         mAggregationSuggestionPopup.setWidth(anchorView.getWidth());
         mAggregationSuggestionPopup.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);

@@ -174,6 +174,7 @@ public class AccountHeaderPresenter {
 
     private void showPopup() {
         final ListPopupWindow popup = new ListPopupWindow(mContext);
+        EditorUiUtils.applyM3ePopupStyle(mContext, popup);
         final AccountsListAdapter adapter =
                 new AccountsListAdapter(mContext, mAccounts, mCurrentAccount);
         popup.setWidth(mAccountHeaderContainer.getWidth());

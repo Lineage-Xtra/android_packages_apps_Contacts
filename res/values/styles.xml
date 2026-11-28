@@ -97,6 +97,8 @@
         <item name="favorites_padding_bottom">0dip</item>
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
     </style>
 
     <style name="LaunchScreenTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
@@ -175,6 +177,9 @@
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="listPopupWindowStyle">@style/ContactsListPopupWindowStyleAppCompat</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
     </style>
 
     <style name="PopupMenuStyle" parent="@android:style/Widget.PopupMenu">
@@ -183,6 +188,23 @@
 
     <style name="PopupMenuStyleAppCompat" parent="Widget.AppCompat.PopupMenu">
         <item name="android:popupBackground">@drawable/m3e_popup_menu_bg</item>
+    </style>
+
+    <style name="ContactsListPopupWindowStyle" parent="@android:style/Widget.Material.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/m3e_popup_menu_bg</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <style name="ContactsListPopupWindowStyleAppCompat" parent="Widget.AppCompat.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/m3e_popup_menu_bg</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <style name="ContactsSpinnerStyle" parent="@android:style/Widget.Material.Spinner">
+        <item name="android:background">@drawable/m3e_spinner_outlined_bg</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:popupBackground">@drawable/m3e_popup_menu_bg</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
     </style>
 
     <style name="ContactsActionButtonStyle" parent="Widget.AppCompat.ActionButton">
@@ -314,11 +336,16 @@
         <item name="android:layout_height">wrap_content</item>
     </style>
 
-    <style name="SpinnerButtonStyle" parent="@android:style/Widget.Material.Spinner">
+    <style name="SpinnerButtonStyle" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:background">@drawable/m3e_spinner_outlined_bg</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/primary_text_color</item>
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">36dp</item>
     </style>

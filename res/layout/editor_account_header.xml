@@ -20,9 +20,17 @@
         android:id="@+id/account_header_container"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
         android:minHeight="@dimen/editor_min_line_item_height"
+        android:background="@drawable/m3e_editor_card_bg"
+        android:foreground="?android:attr/selectableItemBackground"
         android:orientation="horizontal"
-        android:paddingBottom="@dimen/editor_name_top_margin"
         >
 
 
@@ -66,7 +74,7 @@
 
     <ImageView
         android:id="@+id/account_expander_icon"
-        android:src="@drawable/quantum_ic_expand_more_vd_theme_24"
+        android:src="@drawable/m3e_ic_arrow_drop_down"
         android:tint="@color/secondary_text_color"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -46,6 +46,8 @@
         <item name="list_item_avatar_offset_top">-1dp</item>
         <item name="favorites_padding_bottom">0dip</item>
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
         <item name="android:statusBarColor">@color/m3e_surface</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/m3e_surface</item>
@@ -111,6 +113,9 @@
         <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="listPopupWindowStyle">@style/ContactsListPopupWindowStyleAppCompat</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
         <item name="android:statusBarColor">@color/m3e_surface</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/m3e_surface</item>

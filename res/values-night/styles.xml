@@ -46,6 +46,8 @@
         <item name="list_item_avatar_offset_top">-1dp</item>
         <item name="favorites_padding_bottom">0dip</item>
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
     </style>
 
     <style name="NonPhoneDialogTheme" parent="@android:Theme.Material.Dialog">

@@ -49,6 +49,8 @@
         <item name="favorites_padding_bottom">0dip</item>
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
         <item name="android:statusBarColor">@color/m3e_surface</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/m3e_surface</item>
@@ -119,6 +121,9 @@
         <!-- Popup menu -->
         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+        <item name="android:listPopupWindowStyle">@style/ContactsListPopupWindowStyle</item>
+        <item name="listPopupWindowStyle">@style/ContactsListPopupWindowStyleAppCompat</item>
+        <item name="android:spinnerStyle">@style/ContactsSpinnerStyle</item>
         <item name="android:statusBarColor">@color/m3e_surface</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/m3e_surface</item>

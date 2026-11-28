@@ -633,9 +633,13 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
         @Override
         public View getDropDownView(int position, View convertView, ViewGroup parent) {
             final CheckedTextView dropDownView = (CheckedTextView) createViewFromResource(
-                    position, convertView, parent, android.R.layout.simple_spinner_dropdown_item);
-            dropDownView.setBackground(getContext().getDrawable(R.drawable.drawer_item_background));
-            dropDownView.setChecked(position == mSelectedIndex);
+                    position, convertView, parent, R.layout.m3e_dropdown_item);
+            final boolean isSelected = position == mSelectedIndex;
+            dropDownView.setChecked(isSelected);
+            dropDownView.setActivated(isSelected);
+            dropDownView.setTextColor(getContext().getColor(isSelected
+                    ? R.color.m3e_on_primary_container
+                    : R.color.primary_text_color));
             return dropDownView;
         }
 

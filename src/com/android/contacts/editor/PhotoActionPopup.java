@@ -102,6 +102,7 @@ public class PhotoActionPopup {
                 R.layout.select_dialog_item, choices);
 
         final ListPopupWindow listPopupWindow = new ListPopupWindow(context);
+        EditorUiUtils.applyM3ePopupStyle(context, listPopupWindow);
         final OnItemClickListener clickListener = new OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {

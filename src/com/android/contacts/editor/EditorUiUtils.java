@@ -43,6 +43,7 @@ import android.provider.ContactsContract.CommonDataKinds.Website;
 import androidx.core.content.res.ResourcesCompat;
 import android.text.TextUtils;
 import android.widget.ImageView;
+import android.widget.ListPopupWindow;
 
 import com.android.contacts.ContactPhotoManager;
 import com.android.contacts.ContactPhotoManager.DefaultImageProvider;
@@ -286,6 +287,19 @@ public class EditorUiUtils {
         final Bitmap bitmapScaled = Bitmap.createScaledBitmap(
                 bitmap, size, size, /* filter =*/ false);
         return ContactPhotoUtils.compressBitmap(bitmapScaled);
+    }
+
+    /** Applies Material 3 Expressive surface and vertical spacing to editor dropdown popups. */
+    static void applyM3ePopupStyle(Context context, ListPopupWindow popup) {
+        if (context == null || popup == null) {
+            return;
+        }
+        final Drawable bg = context.getDrawable(R.drawable.m3e_popup_menu_bg);
+        if (bg != null) {
+            popup.setBackgroundDrawable(bg);
+        }
+        final float density = context.getResources().getDisplayMetrics().density;
+        popup.setVerticalOffset(Math.round(4f * density));
     }
 
 }

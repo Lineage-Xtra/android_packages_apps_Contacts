@@ -1054,6 +1054,7 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
                 final AccountWithDataSet current = rawContactDelta.getAccountWithDataSet();
                 AccountInfo.sortAccounts(current, mAccounts);
                 final ListPopupWindow popup = new ListPopupWindow(getContext(), null);
+                EditorUiUtils.applyM3ePopupStyle(getContext(), popup);
                 final AccountsListAdapter adapter =
                         new AccountsListAdapter(getContext(), mAccounts, current);
                 popup.setWidth(mAccountHeaderContainer.getWidth());

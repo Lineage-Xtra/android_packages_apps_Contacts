@@ -376,6 +376,7 @@ public class GroupMembershipView extends LinearLayout
                 getContext().getString(R.string.create_group_item_label), false));
 
         mPopup = new ListPopupWindow(getContext(), null);
+        EditorUiUtils.applyM3ePopupStyle(getContext(), mPopup);
         mPopup.setAnchorView(mGroupList);
         mPopup.setAdapter(mAdapter);
         mPopup.setModal(true);
